@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso Corporativo | ErgoCorp B2B</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --ergo-dark: #242528;
+            --ergo-deeper: #141619;
+            --ergo-orange: #ff6b00;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 15% 20%, rgba(255, 107, 0, 0.12), transparent 40%),
+                        linear-gradient(135deg, var(--ergo-deeper) 0%, var(--ergo-dark) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f8fafc;
+            padding: 24px 0;
+            position: relative;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+        .login-card {
+            background-color: var(--ergo-dark);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            overflow: hidden;
+            width: 100%;
+            max-width: 460px;
+            position: relative;
+            z-index: 1;
+        }
+        /* Mismo fondo #242528 y .logo-wrapper que en el navbar */
+        .logo-header {
+            background-color: var(--ergo-dark);
+            height: 95px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .logo-wrapper {
+            height: 95px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-wrapper img {
+            height: 155px;
+            width: auto;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .logo-wrapper:hover img {
+            transform: scale(1.04);
+        }
+        .secure-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 107, 0, 0.12);
+            border: 1px solid rgba(255, 107, 0, 0.28);
+            color: #ff9a4d;
+            border-radius: 50px;
+            padding: 5px 12px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .form-control-ergo {
+            background-color: #1a1b1e;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ffffff !important;
+            padding: 12px 16px;
+            border-radius: 10px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .form-control-ergo:focus {
+            background-color: #1a1b1e;
+            border-color: var(--ergo-orange);
+            box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.2);
+        }
+        .form-control-ergo::placeholder {
+            color: #64748b;
+        }
+        .input-group-text-ergo {
+            background-color: #1a1b1e;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-right: 0;
+            color: #94a3b8;
+        }
+        .btn-ergo {
+            background: linear-gradient(135deg, var(--ergo-orange) 0%, #ff8533 100%);
+            color: #fff;
+            font-weight: 700;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            transition: all 0.25s ease;
+        }
+        .btn-ergo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 0, 0.4);
+            color: #fff;
+        }
+        .demo-toggle {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            font-size: 0.78rem;
+            border-radius: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .demo-toggle:hover {
+            border-color: var(--ergo-orange);
+            color: #fff;
+            background: rgba(255, 107, 0, 0.12);
+        }
+        .demo-role-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            font-size: 0.78rem;
+            border-radius: 8px;
+            padding: 8px 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+        .demo-role-btn:hover {
+            border-color: var(--ergo-orange);
+            color: #fff;
+            background: rgba(255, 107, 0, 0.12);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="logo-header">
+            <a th:href="@{/}">
+                <div class="logo-wrapper">
+                    <img th:src="@{/images/ergologo.png}" alt="ErgoCorp Logo">
+                </div>
+            </a>
+        </div>
+
+        <div class="p-4 p-md-5 pt-4">
+            <div class="text-center mb-4">
+                <span class="secure-pill mb-3"><i class="bi bi-shield-lock-fill"></i> Acceso seguro B2B</span>
+                <h4 class="fw-bold mb-1">Portal de Operaciones</h4>
+                <p class="text-secondary small mb-0">Ingrese con sus credenciales corporativas asignadas</p>
+            </div>
+
+            <div th:if="${param.error}" class="alert alert-danger py-2 small border-0 bg-danger bg-opacity-25 text-white">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>Credenciales inválidas o cuenta inactiva.
+            </div>
+            <div th:if="${param.logout}" class="alert alert-success py-2 small border-0 bg-success bg-opacity-25 text-white">
+                <i class="bi bi-check-circle-fill me-2"></i>Sesión finalizada correctamente.
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label for="username" class="form-label small fw-semibold text-secondary">CORREO CORPORATIVO</label>
+                    <div class="input-group">
+                        <span class="input-group-text input-group-text-ergo">
+                            <i class="bi bi-envelope"></i>
+                        </span>
+                        <input type="email" id="username" name="username" class="form-control form-control-ergo"
+                               placeholder="usuario@ergocorp.com" required autofocus autocomplete="username">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="password" class="form-label small fw-semibold text-secondary">CONTRASEÑA</label>
+                    <div class="input-group">
+                        <span class="input-group-text input-group-text-ergo">
+                            <i class="bi bi-lock"></i>
+                        </span>
+                        <input type="password" id="password" name="password" class="form-control form-control-ergo"
+                               placeholder="••••••••" required autocomplete="current-password">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-ergo w-100 mb-3">
+                    Iniciar Sesión <i class="bi bi-box-arrow-in-right ms-1"></i>
+                </button>
+            </form>
+
+            <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+                <button class="demo-toggle" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#demoAccounts" aria-expanded="false" aria-controls="demoAccounts">
+                    <span><i class="bi bi-key me-2"></i>Ver credenciales de demostración (Entorno de pruebas)</span>
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+                <div class="collapse mt-3" id="demoAccounts">
+                    <div class="d-grid gap-2">
+                        <button type="button" class="demo-role-btn" onclick="fillLogin('admin@ergocorp.com')">
+                            <strong class="text-warning">ADMIN:</strong> admin@ergocorp.com
+                        </button>
+                        <button type="button" class="demo-role-btn" onclick="fillLogin('ventas@ergocorp.com')">
+                            <strong class="text-info">VENTAS:</strong> ventas@ergocorp.com
+                        </button>
+                        <button type="button" class="demo-role-btn" onclick="fillLogin('almacen@ergocorp.com')">
+                            <strong class="text-primary">ALMACENISTA:</strong> almacen@ergocorp.com
+                        </button>
+                        <button type="button" class="demo-role-btn" onclick="fillLogin('ensamble@ergocorp.com')">
+                            <strong class="text-success">ENSAMBLADOR:</strong> ensamble@ergocorp.com
+                        </button>
+                        <button type="button" class="demo-role-btn" onclick="fillLogin('auditor@ergocorp.com')">
+                            <strong class="text-danger">AUDITOR:</strong> auditor@ergocorp.com
+                        </button>
+                        <div class="text-center text-secondary small mt-2">
+                            Clave común: <strong class="text-white">123456</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a th:href="@{/}" class="text-secondary text-decoration-none small">
+                    <i class="bi bi-arrow-left me-1"></i>Volver al portal público
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function fillLogin(email) {
+            document.getElementById('username').value = email;
+            document.getElementById('password').value = '123456';
+        }
+    </script>
+</body>
+</html>

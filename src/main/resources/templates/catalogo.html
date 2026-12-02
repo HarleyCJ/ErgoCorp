@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ErgoCorp | Catálogo y stock</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/ergocorp.css}">
+    <style>
+        .visual-pieza { height: 200px; }
+        .linea-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 2.8rem;
+        }
+        .tarjeta-catalogo { transition: transform .2s ease, box-shadow .2s ease; }
+        .tarjeta-catalogo:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 36px -22px rgba(0, 0, 0, .45) !important;
+        }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar-ergo">
+    <a class="sidebar-brand" th:href="@{/dashboard}">
+        <div class="logo-wrapper">
+            <img th:src="@{/images/ergologo.png}" alt="ErgoCorp Logo">
+        </div>
+    </a>
+
+    <p class="sidebar-heading">General</p>
+    <ul class="nav flex-column sidebar-nav">
+        <li class="nav-item">
+            <a class="nav-link" th:href="@{/dashboard}"><i class="bi bi-speedometer2"></i> Panel general</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link active" th:href="@{/catalogo}"><i class="bi bi-grid-3x3-gap"></i> Catálogo y stock</a>
+        </li>
+    </ul>
+
+    <p class="sidebar-heading">Módulos por rol</p>
+    <ul class="nav flex-column sidebar-nav">
+        <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+            <a class="nav-link" th:href="@{/modulos/admin}"><i class="bi bi-person-gear"></i> Administración</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+            <a class="nav-link" th:href="@{/admin/usuarios}"><i class="bi bi-people-gear"></i> Gestión de Usuarios</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('VENTAS')">
+            <a class="nav-link" th:href="@{/modulos/ventas}"><i class="bi bi-calculator"></i> Cotizaciones</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('ALMACENISTA')">
+            <a class="nav-link" th:href="@{/modulos/almacen}"><i class="bi bi-box-seam"></i> Reserva de inventario</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('ENSAMBLADOR')">
+            <a class="nav-link" th:href="@{/modulos/ensamble}"><i class="bi bi-tools"></i> Checklist técnico</a>
+        </li>
+        <li class="nav-item" sec:authorize="hasRole('AUDITOR')">
+            <a class="nav-link" th:href="@{/modulos/auditor}"><i class="bi bi-shield-check"></i> Auditoría de calidad</a>
+        </li>
+    </ul>
+
+    <hr class="sidebar-divider" sec:authorize="isAuthenticated()">
+    <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()">
+        <button type="submit" class="nav-link logout-side">
+            <i class="bi bi-box-arrow-left"></i> Cerrar sesión
+        </button>
+    </form>
+</aside>
+
+<div class="main-ergo">
+    <nav class="topbar-ergo d-flex justify-content-between align-items-center gap-3">
+        <div>
+            <span class="topbar-context d-block">Catálogo corporativo · Inventario</span>
+            <h6 class="mb-0 fw-bold">Disponibilidad de stock</h6>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3" sec:authorize="isAuthenticated()">
+                <div class="text-end d-none d-sm-block">
+                    <div class="fw-bold small" th:text="${usuario.nombre}">Usuario</div>
+                    <div class="text-secondary small" th:text="${usuario.email}">correo@ergocorp.com</div>
+                </div>
+                <div class="avatar-ergo" th:text="${#strings.substring(usuario.nombre, 0, 2).toUpperCase()}">US</div>
+                <span class="badge role-badge px-3" th:classappend="${rol.claseBadge}" th:text="${rol.etiqueta}">Rol</span>
+                <form th:action="@{/logout}" method="post" class="d-none d-md-block">
+                    <button type="submit" class="logout-btn">
+                        <i class="bi bi-box-arrow-right me-1"></i> Cerrar sesión
+                    </button>
+                </form>
+            </div>
+            <a class="ergo-btn-primary btn-sm" th:href="@{/login}" sec:authorize="isAnonymous()">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar Sesión B2B
+            </a>
+        </div>
+    </nav>
+
+    <main class="content-ergo">
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+            <div>
+                <p class="ergo-kicker mb-1">Inventario corporativo</p>
+                <h3 class="page-title mb-1">Catálogo de piezas</h3>
+                <p class="page-subtitle mb-0">Cotiza en línea referencias con stock verificado para tus proyectos B2B.</p>
+                <p class="page-subtitle small mb-0 mt-2">
+                    <i class="bi bi-currency-exchange me-1"></i>
+                    <span th:text="'TRM en tiempo real · 1 USD = ' + ${#numbers.formatDecimal(trm, 0, 'POINT', 0, 'NONE')} + ' COP'">TRM en tiempo real</span>
+                    <span th:if="${!trmEnTiempoReal}">(valor de respaldo)</span>
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="ergo-btn-primary btn-sm" sec:authorize="hasRole('ADMIN')"
+                        data-bs-toggle="modal" data-bs-target="#modalNuevaPieza">
+                    <i class="bi bi-plus-circle me-1"></i> Registrar Nueva Pieza
+                </button>
+                <a class="ergo-btn-outline btn-sm" th:href="@{/dashboard}">
+                    <i class="bi bi-arrow-left me-1"></i> Volver al panel
+                </a>
+            </div>
+        </div>
+
+        <div class="alert alert-success border-0 shadow-sm"
+             th:if="${param.exito != null and param.exito[0] == 'true'}">
+            <i class="bi bi-check-circle-fill me-2"></i><span th:text="${confirmacion}">Solicitud registrada</span>
+        </div>
+        <div class="alert alert-danger border-0 shadow-sm" th:if="${errorSolicitud}" th:text="${errorSolicitud}">Error</div>
+        <div class="alert alert-success border-0 shadow-sm" th:if="${ok}" th:text="${ok}">Confirmación</div>
+        <div class="alert alert-danger border-0 shadow-sm" th:if="${error}" th:text="${error}">Error</div>
+
+        <div class="readonly-note px-3 py-2 mb-4" sec:authorize="!hasRole('ADMIN')">
+            <i class="bi bi-eye me-2"></i> Explora el inventario y solicita cotizaciones sin iniciar sesión. Para registrar
+            piezas contacta al Administrador General.
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold mb-0">Inventario disponible</h6>
+            <span class="badge bg-light text-secondary border" th:text="${#lists.size(piezas)} + ' referencias'">0 referencias</span>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+            <div class="col" th:each="pieza : ${piezas}">
+                <div class="card tarjeta-catalogo h-100 border-0 shadow-sm">
+                    <div class="bg-light d-flex align-items-center justify-content-center position-relative visual-pieza">
+                        <i class="bi bi-box-seam fs-1 text-secondary opacity-50"></i>
+                        <span class="badge bg-white text-secondary border position-absolute top-0 start-0 m-3"
+                              th:text="${pieza.categoria}">Categoría</span>
+                    </div>
+                    <div class="card-body d-flex flex-column p-3">
+                        <small class="text-secondary font-monospace mb-1" th:text="${pieza.codigo}">ERG-000</small>
+                        <h6 class="fw-bold mb-3 linea-2" th:text="${pieza.nombre}">Pieza</h6>
+                        <div class="mb-3">
+                            <span class="fs-5 fw-bold text-dark"
+                                  th:text="'$' + ${#numbers.formatDecimal(pieza.precio, 0, 'POINT', 0, 'NONE')} + ' COP'">$0 COP</span>
+                            <small class="text-secondary d-block"
+                                   th:text="'≈ $' + ${#numbers.formatDecimal(preciosUsd[pieza.id], 0, 'POINT', 2, 'COMMA')} + ' USD'">≈ $0 USD</small>
+                        </div>
+                        <div class="mb-3">
+                            <span class="badge rounded-pill px-3"
+                                  th:classappend="${pieza.stock != null and pieza.stock > 0} ? 'bg-success' : 'bg-danger'"
+                                  th:text="${pieza.stock != null and pieza.stock > 0} ? |Stock: ${pieza.stock} und.| : 'AGOTADO'">Stock</span>
+                        </div>
+                        <div class="mt-auto d-grid gap-2">
+                            <button type="button" class="btn btn-dark w-100" data-bs-toggle="modal"
+                                    data-bs-target="#modalCotizacion"
+                                    th:attr="data-id=${pieza.id},data-pieza=${pieza.nombre},data-codigo=${pieza.codigo},data-stock=${pieza.stock}">
+                                <i class="bi bi-send me-1"></i> Solicitar Cotización
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" sec:authorize="hasRole('ADMIN')"
+                                    data-bs-toggle="modal" data-bs-target="#modalStock"
+                                    th:attr="data-id=${pieza.id},data-codigo=${pieza.codigo},data-stock=${pieza.stock}">
+                                <i class="bi bi-pencil-square me-1"></i> Ajustar stock
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div class="modal fade" id="modalCotizacion" tabindex="-1" aria-labelledby="modalCotizacionLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form th:action="@{/solicitar-cotizacion}" method="post">
+                <input type="hidden" id="piezaId" name="piezaId">
+                <input type="hidden" id="piezaNombre" name="piezaNombre">
+                <div class="modal-header">
+                    <div>
+                        <span class="text-warning text-uppercase small fw-bold">Pedido B2B</span>
+                        <h5 class="modal-title mt-1" id="modalCotizacionLabel">Solicitar Cotización Corporativa</h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="bg-light rounded p-3 mb-4">
+                        <small class="text-secondary d-block">Pieza seleccionada</small>
+                        <strong id="piezaSeleccionada">—</strong>
+                        <small class="text-secondary d-block font-monospace" id="piezaCodigo"></small>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="empresaCliente" class="form-label small fw-bold">Nombre de la Empresa</label>
+                            <input type="text" class="form-control" id="empresaCliente" name="empresaCliente"
+                                   placeholder="TechCore S.A.S." maxlength="150" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="nit" class="form-label small fw-bold">NIT</label>
+                            <input type="text" class="form-control" id="nit" name="nit"
+                                   placeholder="900123456-1" maxlength="40" required>
+                        </div>
+                        <div class="col-md-7">
+                            <label for="contactoEmail" class="form-label small fw-bold">Correo corporativo</label>
+                            <input type="email" class="form-control" id="contactoEmail" name="contactoEmail"
+                                   placeholder="compras@empresa.com" maxlength="150" required>
+                        </div>
+                        <div class="col-md-5">
+                            <label for="cantidad" class="form-label small fw-bold">Cantidad</label>
+                            <input type="number" class="form-control" id="cantidad" name="cantidad"
+                                   min="1" value="1" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-dark">
+                        <i class="bi bi-send me-1"></i> Enviar solicitud
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalNuevaPieza" tabindex="-1" aria-labelledby="modalNuevaPiezaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form th:action="@{/catalogo/guardar}" th:object="${pieza}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="modalNuevaPiezaLabel">Registrar nueva pieza</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold" for="codigo">Código</label>
+                            <input type="text" class="form-control form-control-ergo" th:field="*{codigo}"
+                                   placeholder="ERG-NUE-013" maxlength="40" required>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold" for="nombre">Nombre</label>
+                            <input type="text" class="form-control form-control-ergo" th:field="*{nombre}"
+                                   placeholder="Silla ejecutiva lumbar" maxlength="150" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold" for="categoria">Categoría</label>
+                            <input type="text" class="form-control form-control-ergo" th:field="*{categoria}"
+                                   placeholder="Sillas" maxlength="80" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold" for="precio">Precio</label>
+                            <input type="number" step="0.01" min="0" class="form-control form-control-ergo"
+                                   th:field="*{precio}" placeholder="0.00" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold" for="stock">Stock</label>
+                            <input type="number" min="0" class="form-control form-control-ergo"
+                                   th:field="*{stock}" placeholder="0" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="ergo-btn-primary">
+                        <i class="bi bi-save me-1"></i> Guardar pieza
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalStock" tabindex="-1" aria-labelledby="modalStockLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form th:action="@{/catalogo/guardar}" method="post">
+                <input type="hidden" id="stockId" name="id">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="modalStockLabel">Ajustar stock</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-secondary font-monospace mb-3" id="stockCodigo">—</p>
+                    <label for="stockValor" class="form-label small fw-bold">Nuevo stock (und.)</label>
+                    <input type="number" min="0" class="form-control" id="stockValor" name="stock" required>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="ergo-btn-primary">
+                        <i class="bi bi-arrow-repeat me-1"></i> Actualizar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const modalCotizacion = document.getElementById('modalCotizacion');
+    modalCotizacion.addEventListener('show.bs.modal', function (event) {
+        const boton = event.relatedTarget;
+        if (!boton) return;
+        document.getElementById('piezaId').value = boton.getAttribute('data-id') || '';
+        document.getElementById('piezaNombre').value = boton.getAttribute('data-pieza') || '';
+        document.getElementById('piezaSeleccionada').textContent = boton.getAttribute('data-pieza') || '';
+        document.getElementById('piezaCodigo').textContent = boton.getAttribute('data-codigo') || '';
+    });
+
+    const modalStock = document.getElementById('modalStock');
+    modalStock.addEventListener('show.bs.modal', function (event) {
+        const boton = event.relatedTarget;
+        if (!boton) return;
+        document.getElementById('stockId').value = boton.getAttribute('data-id') || '';
+        document.getElementById('stockCodigo').textContent = boton.getAttribute('data-codigo') || '';
+        document.getElementById('stockValor').value = boton.getAttribute('data-stock') || '0';
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ErgoCorp | Equipamiento & Mobiliario Corporativo B2B</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --ergo-dark: #242528;
+            --ergo-deeper: #141619;
+            --ergo-orange: #ff6b00;
+            --ergo-orange-hover: #e65c00;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        /* Navbar exacto al fondo de ergologo.png (#242528) */
+        .navbar-ergo {
+            background-color: var(--ergo-dark);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.4rem 0;
+        }
+        .logo-wrapper {
+            height: 86px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+        .logo-wrapper img {
+            height: 155px;
+            width: auto;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .logo-wrapper:hover img {
+            transform: scale(1.04);
+        }
+        .nav-link-ergo {
+            color: #cbd5e1 !important;
+            font-weight: 500;
+            margin: 0 12px;
+            transition: color 0.2s ease;
+        }
+        .nav-link-ergo:hover {
+            color: var(--ergo-orange) !important;
+        }
+        .btn-ergo {
+            background: linear-gradient(135deg, var(--ergo-orange) 0%, #ff8533 100%);
+            color: #fff !important;
+            font-weight: 600;
+            padding: 10px 24px;
+            border-radius: 8px;
+            border: none;
+            box-shadow: 0 4px 15px rgba(255, 107, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        .btn-ergo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 0, 0.45);
+        }
+        /* Hero con patrón arquitectónico y glow */
+        .hero-section {
+            background: radial-gradient(circle at 80% 20%, rgba(255, 107, 0, 0.14), transparent 40%),
+                        linear-gradient(180deg, var(--ergo-dark) 0%, var(--ergo-deeper) 100%);
+            padding: 90px 0 110px;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-section::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+        .hero-section > .container {
+            position: relative;
+            z-index: 1;
+        }
+        .badge-b2b {
+            background: rgba(255, 107, 0, 0.15);
+            color: #ff8533;
+            border: 1px solid rgba(255, 107, 0, 0.3);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+        .hero-title {
+            font-size: 3.3rem;
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -1px;
+        }
+        .hero-title span {
+            color: var(--ergo-orange);
+        }
+        .hero-visual {
+            position: relative;
+            isolation: isolate;
+        }
+        .hero-glow {
+            position: absolute;
+            inset: -10% -12% -18% -12%;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 107, 0, 0.38) 0%, rgba(255, 107, 0, 0.08) 42%, transparent 70%);
+            filter: blur(28px);
+            z-index: -1;
+        }
+        .hero-img-box {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .floating-stat {
+            position: absolute;
+            bottom: 24px;
+            left: 24px;
+            background: rgba(20, 22, 25, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 16px 22px;
+            border-radius: 14px;
+            border-left: 4px solid var(--ergo-orange);
+            color: white;
+        }
+        /* Trust bar */
+        .trust-bar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .marquee-viewport {
+            overflow: hidden;
+            -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+            mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+        }
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: scrollMarquee 22s linear infinite;
+        }
+        .marquee-viewport:hover .marquee-track {
+            animation-play-state: paused;
+        }
+        .marquee-group {
+            display: flex;
+            align-items: center;
+            gap: 64px;
+            padding-right: 64px;
+            flex-shrink: 0;
+        }
+        .trust-logo {
+            color: #64748b;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            font-size: 1.05rem;
+            filter: grayscale(1);
+            transition: color 0.25s ease, filter 0.25s ease, transform 0.25s ease;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .trust-logo i {
+            color: var(--ergo-orange);
+            font-size: 1.25rem;
+        }
+        .trust-logo:hover {
+            color: #242528;
+            filter: grayscale(0);
+            transform: translateY(-2px);
+        }
+        @keyframes scrollMarquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        /* Bento grid */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 18px;
+        }
+        .bento-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 30px;
+            grid-column: span 4;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .bento-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 107, 0, 0.55);
+            box-shadow: 0 0 0 1px rgba(255, 107, 0, 0.22), 0 24px 50px -22px rgba(255, 107, 0, 0.38);
+        }
+        .bento-feature {
+            grid-column: span 7;
+            grid-row: span 2;
+            background: linear-gradient(145deg, #242528 0%, #141619 100%);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+        .bento-image {
+            grid-column: span 5;
+            grid-row: span 2;
+            padding: 0;
+        }
+        .bento-image img {
+            height: 100%;
+            min-height: 260px;
+            width: 100%;
+            object-fit: cover;
+        }
+        .bento-comparison {
+            grid-column: span 12;
+        }
+        .counter-value {
+            font-size: 2.3rem;
+            font-weight: 800;
+            color: var(--ergo-orange);
+            line-height: 1;
+        }
+        .station-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .station-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 35px -12px rgba(15, 23, 42, 0.18);
+        }
+        .station-card img {
+            height: 180px;
+            width: 100%;
+            object-fit: cover;
+        }
+        .category-accordion {
+            display: flex;
+            gap: 14px;
+            height: 460px;
+        }
+        .category-radio {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .category-panel {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+            border-radius: 120px 120px 20px 20px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            background: #242528;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            isolation: isolate;
+        }
+        .category-radio:checked + .category-panel {
+            flex: 4;
+            border-radius: 24px;
+            box-shadow: 0 28px 55px -20px rgba(15, 23, 42, 0.3);
+        }
+        .category-accordion:hover .category-radio:checked + .category-panel {
+            flex: 0.7;
+            border-radius: 120px 120px 20px 20px;
+            box-shadow: none;
+        }
+        .category-accordion:hover .category-radio + .category-panel:hover,
+        .category-accordion:focus-within .category-radio + .category-panel:focus-visible {
+            flex: 4;
+            border-radius: 24px;
+            box-shadow: 0 28px 55px -20px rgba(15, 23, 42, 0.3);
+            outline: none;
+        }
+        .category-photo {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(1.08);
+            transition: opacity 0.45s ease, transform 0.7s ease;
+            z-index: -2;
+        }
+        .category-panel::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(20, 22, 25, 0.15) 0%, rgba(20, 22, 25, 0.9) 100%);
+            opacity: 0;
+            transition: opacity 0.45s ease;
+            z-index: -1;
+        }
+        .category-radio:checked + .category-panel .category-photo,
+        .category-radio:checked + .category-panel::after {
+            opacity: 1;
+        }
+        .category-radio:checked + .category-panel .category-photo {
+            transform: scale(1);
+        }
+        .category-accordion:hover .category-radio:checked + .category-panel:not(:hover) .category-photo,
+        .category-accordion:hover .category-radio:checked + .category-panel:not(:hover)::after {
+            opacity: 0;
+        }
+        .category-accordion:hover .category-radio + .category-panel:hover .category-photo,
+        .category-accordion:hover .category-radio + .category-panel:hover::after,
+        .category-accordion:focus-within .category-radio + .category-panel:focus-visible .category-photo,
+        .category-accordion:focus-within .category-radio + .category-panel:focus-visible::after {
+            opacity: 1;
+        }
+        .category-accordion:hover .category-radio + .category-panel:hover .category-photo,
+        .category-accordion:focus-within .category-radio + .category-panel:focus-visible .category-photo {
+            transform: scale(1);
+        }
+        .category-title-vertical {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 110px 8px 22px;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            color: rgba(255, 255, 255, 0.92);
+            font-weight: 800;
+            font-size: 0.95rem;
+            letter-spacing: 0.6px;
+            text-align: center;
+            transition: opacity 0.3s ease;
+        }
+        .category-radio:checked + .category-panel .category-title-vertical {
+            opacity: 0;
+        }
+        .category-accordion:hover .category-radio:checked + .category-panel:not(:hover) .category-title-vertical {
+            opacity: 1;
+        }
+        .category-accordion:hover .category-radio + .category-panel:hover .category-title-vertical,
+        .category-accordion:focus-within .category-radio + .category-panel:focus-visible .category-title-vertical {
+            opacity: 0;
+        }
+        .category-index {
+            position: absolute;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.8rem;
+            background: rgba(255, 107, 0, 0.2);
+        }
+        .category-content {
+            position: absolute;
+            inset: auto 28px 30px;
+            color: #fff;
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity 0.35s ease 0.1s, transform 0.35s ease 0.1s;
+            pointer-events: none;
+        }
+        .category-radio:checked + .category-panel .category-content {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .category-accordion:hover .category-radio:checked + .category-panel:not(:hover) .category-content {
+            opacity: 0;
+            transform: translateY(16px);
+            pointer-events: none;
+        }
+        .category-accordion:hover .category-radio + .category-panel:hover .category-content,
+        .category-accordion:focus-within .category-radio + .category-panel:focus-visible .category-content {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .category-content-title {
+            display: block;
+            font-size: 1.6rem;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.5px;
+        }
+        .category-content-text {
+            display: block;
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 0.88rem;
+            margin: 12px 0 20px;
+        }
+        /* Tarjetas con animación hover */
+        .feature-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 32px 26px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.35s ease;
+            height: 100%;
+        }
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.1);
+            border-color: var(--ergo-orange);
+        }
+        .icon-box {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            background: rgba(255, 107, 0, 0.1);
+            color: var(--ergo-orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+        }
+        /* Catálogo premium */
+        .product-card {
+            background: #fff;
+            border-radius: 18px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 22px 45px -18px rgba(15, 23, 42, 0.25);
+            border-color: rgba(255, 107, 0, 0.4);
+        }
+        .product-visual {
+            height: 130px;
+            background: linear-gradient(135deg, #242528 0%, #3f454d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 3.4rem;
+            position: relative;
+        }
+        .category-badge {
+            position: absolute;
+            bottom: 12px;
+            left: 14px;
+            background: rgba(255, 255, 255, 0.94);
+            color: #242528;
+            font-weight: 700;
+            font-size: 0.72rem;
+        }
+        .stock-track {
+            height: 6px;
+            border-radius: 50px;
+            background: #e2e8f0;
+            overflow: hidden;
+        }
+        .stock-fill {
+            height: 100%;
+            border-radius: 50px;
+            transition: width 0.6s ease;
+        }
+        .btn-cotizar {
+            border: 1px solid var(--ergo-dark);
+            border-radius: 50px;
+            color: var(--ergo-dark);
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 7px 16px;
+            background: transparent;
+            transition: all 0.25s ease;
+        }
+        .btn-cotizar:hover {
+            background: var(--ergo-orange);
+            border-color: var(--ergo-orange);
+            color: #fff;
+        }
+        .btn-cotizar i {
+            transition: transform 0.25s ease;
+        }
+        .btn-cotizar:hover i {
+            transform: translateX(4px);
+        }
+        .warranty-section {
+            background: #141619;
+            position: relative;
+            overflow: hidden;
+            padding: 100px 0;
+            color: #fff;
+        }
+        .warranty-section > .container {
+            position: relative;
+            z-index: 1;
+        }
+        .warranty-watermark {
+            font-size: 13vw;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.03);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            white-space: nowrap;
+            line-height: 1;
+        }
+        .warranty-seal {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            border: 2px dashed rgba(255, 107, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 0 0 12px rgba(255, 107, 0, 0.04), 0 30px 60px rgba(0, 0, 0, 0.55);
+        }
+        .warranty-seal::before {
+            content: "";
+            position: absolute;
+            inset: 18px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 35%, #34383f 0%, #1b1d21 70%);
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.06);
+        }
+        .warranty-seal::after {
+            content: "";
+            position: absolute;
+            inset: 7px;
+            border-radius: 50%;
+            background: repeating-conic-gradient(from 0deg, rgba(255, 107, 0, 0.75) 0deg 1deg, transparent 1deg 10deg);
+            -webkit-mask: radial-gradient(transparent 68%, #000 70%);
+            mask: radial-gradient(transparent 68%, #000 70%);
+        }
+        .warranty-seal-inner {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+        .warranty-seal-years {
+            font-size: 3.5rem;
+            font-weight: 900;
+            line-height: 0.9;
+            color: #fff;
+        }
+        .warranty-seal-label {
+            margin-top: 8px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--ergo-orange);
+        }
+        .warranty-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: -1px;
+        }
+        .warranty-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            border-left: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .warranty-item {
+            padding: 24px;
+            border-right: 1px solid rgba(255, 255, 255, 0.12);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .warranty-item strong {
+            display: block;
+            font-size: 1.45rem;
+            font-weight: 900;
+            line-height: 1.1;
+            color: var(--ergo-orange);
+        }
+        .warranty-item span {
+            display: block;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+        .editorial-title {
+            font-weight: 900;
+            line-height: 0.95;
+            font-size: 3.2rem;
+            letter-spacing: -2px;
+        }
+        .editorial-rule {
+            width: 64px;
+            height: 5px;
+            background: var(--ergo-orange);
+            border-radius: 50px;
+        }
+        .editorial-card-top {
+            padding: 14px 18px;
+            background: #242528;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .editorial-card-top .badge {
+            font-size: 0.72rem;
+            letter-spacing: 0.4px;
+        }
+        .editorial-arrow {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: 1px solid #242528;
+            background: #fff;
+            color: #242528;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+        .editorial-arrow:hover {
+            background: var(--ergo-orange);
+            border-color: var(--ergo-orange);
+            color: #fff;
+            transform: translateX(4px);
+        }
+        .reviews-section {
+            position: relative;
+            overflow: hidden;
+            background: #f8fafc;
+        }
+        .reviews-section > .container {
+            position: relative;
+            z-index: 1;
+        }
+        .reviews-watermark {
+            position: absolute;
+            right: -10px;
+            bottom: -70px;
+            font-size: 12rem;
+            font-weight: 900;
+            color: rgba(36, 37, 40, 0.035);
+            white-space: nowrap;
+            pointer-events: none;
+        }
+        .review-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #242528;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+        }
+        .review-badge .stars {
+            color: #ffb020;
+            letter-spacing: 2px;
+        }
+        .review-card {
+            position: relative;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 22px;
+            padding: 40px 36px 32px;
+            box-shadow: 0 24px 55px -25px rgba(15, 23, 42, 0.25);
+        }
+        .review-quote {
+            position: absolute;
+            top: 4px;
+            left: 26px;
+            font-family: Georgia, serif;
+            font-size: 8rem;
+            line-height: 1;
+            color: rgba(255, 107, 0, 0.16);
+        }
+        .review-text {
+            position: relative;
+            font-size: 1.05rem;
+            line-height: 1.75;
+            color: #334155;
+        }
+        .review-avatars {
+            display: flex;
+            align-items: center;
+            padding-left: 10px;
+        }
+        .review-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #242528;
+            color: #fff;
+            border: 3px solid #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.78rem;
+            margin-left: -10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+        }
+        .modal-cotizacion .modal-content {
+            border: 0;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 30px 70px -20px rgba(15, 23, 42, 0.45);
+        }
+        .modal-cotizacion .modal-header {
+            background: #242528;
+            color: #fff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 22px 26px;
+        }
+        .modal-cotizacion .modal-title {
+            font-weight: 800;
+        }
+        .modal-cotizacion .btn-close {
+            filter: invert(1);
+        }
+        .modal-cotizacion .modal-body {
+            padding: 26px;
+        }
+        .pieza-resumen {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px 18px;
+        }
+        .subtotal-box {
+            background: #242528;
+            color: #fff;
+            border-radius: 14px;
+            padding: 16px 18px;
+        }
+        .subtotal-box strong {
+            color: #ff8533;
+            font-size: 1.6rem;
+        }
+        .form-control-ergo-modal {
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            padding: 11px 14px;
+        }
+        .form-control-ergo-modal:focus {
+            border-color: var(--ergo-orange);
+            box-shadow: 0 0 0 0.2rem rgba(255, 107, 0, 0.15);
+        }
+        #toastExito, #toastError {
+            position: fixed;
+            top: 100px;
+            right: 24px;
+            z-index: 1080;
+            border: 0;
+            box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.4);
+        }
+        .toast-ergo {
+            background: #198754;
+            color: #fff;
+            border-radius: 12px;
+        }
+        .toast-ergo-error {
+            background: #dc3545;
+            color: #fff;
+            border-radius: 12px;
+        }
+        .footer-ergo {
+            background-color: var(--ergo-dark);
+            color: #94a3b8;
+            padding: 50px 0 35px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        @media (max-width: 991.98px) {
+            .hero-title { font-size: 2.5rem; }
+            .bento-card, .bento-feature, .bento-image, .bento-comparison { grid-column: span 12; grid-row: auto; }
+        }
+        @media (max-width: 767.98px) {
+            .category-accordion { flex-direction: column; height: auto; }
+            .category-panel,
+            .category-radio:checked + .category-panel,
+            .category-accordion:hover .category-radio:checked + .category-panel,
+            .category-accordion:hover .category-radio + .category-panel:hover {
+                flex: none;
+                height: 118px;
+                border-radius: 24px;
+            }
+            .category-title-vertical { display: none; }
+            .category-index { top: 18px; left: 24px; transform: none; }
+            .category-photo,
+            .category-accordion:hover .category-radio + .category-panel:hover .category-photo {
+                opacity: 0.55;
+                transform: none;
+            }
+            .category-panel::after,
+            .category-radio:checked + .category-panel::after {
+                opacity: 0.7;
+            }
+            .category-content,
+            .category-radio:checked + .category-panel .category-content,
+            .category-accordion:hover .category-radio:checked + .category-panel:not(:hover) .category-content,
+            .category-accordion:hover .category-radio + .category-panel:hover .category-content {
+                position: relative;
+                inset: auto;
+                padding: 18px 20px;
+                opacity: 1;
+                transform: none;
+                pointer-events: auto;
+            }
+            .category-content-title { font-size: 1.15rem; }
+            .category-content-text { margin: 6px 0 12px; }
+            .warranty-title { font-size: 2rem; }
+            .warranty-grid { grid-template-columns: 1fr; }
+            .editorial-title { font-size: 2.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR CORPORATIVO (fondo #242528 igual al logo, .logo-wrapper intacto) -->
+    <nav class="navbar navbar-expand-lg navbar-ergo sticky-top">
+        <div class="container">
+            <a class="navbar-brand p-0 m-0" th:href="@{/}">
+                <div class="logo-wrapper">
+                    <img th:src="@{/images/ergologo.png}" alt="ErgoCorp Logo">
+                </div>
+            </a>
+            <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navErgo">
+                <i class="bi bi-list fs-2"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navErgo">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item"><a class="nav-link nav-link-ergo" href="#soluciones">Soluciones B2B</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-ergo" href="#operacion">Infraestructura</a></li>
+                    <li class="nav-item"><a class="nav-link nav-link-ergo" href="#catalogo">Catálogo Corporativo</a></li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-ergo">
+                        <i class="bi bi-shield-lock-fill me-2"></i>Portal Corporativo
+                    </a>
+                    <a sec:authorize="isAuthenticated()" th:href="@{/dashboard}" class="btn btn-ergo">
+                        <i class="bi bi-speedometer2 me-2"></i>Ir a mi Panel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO CON CUADRÍCULA TÉCNICA Y GLOW NARANJA -->
+    <section class="hero-section" id="soluciones">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6" data-aos="fade-right" data-aos-duration="900">
+                    <span class="badge-b2b mb-3">
+                        <i class="bi bi-building-check me-2"></i>Equipamiento Corporativo de Alto Nivel
+                    </span>
+                    <h1 class="hero-title mb-4">
+                        Espacios de trabajo ergonómicos con <span>precisión empresarial</span>
+                    </h1>
+                    <p class="lead mb-4" style="color: #cbd5e1 !important; font-size: 1.1rem;">
+                        Diseñamos, aprovisionamos e instalamos estaciones de trabajo de alto rendimiento para empresas líderes.
+                        Stock verificado, montaje técnico en sitio y certificación de calidad en cada entrega.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3 mt-4">
+                        <a th:href="@{/login}" class="btn btn-ergo btn-lg px-4">
+                            Ingresar a la Plataforma <i class="bi bi-arrow-right ms-2"></i>
+                        </a>
+                        <a href="#catalogo" class="btn btn-outline-light btn-lg px-4" style="border-radius: 8px;">
+                            Explorar Catálogo
+                        </a>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 mt-5 pt-3 border-top border-secondary border-opacity-25">
+                        <i class="bi bi-patch-check-fill text-warning fs-4"></i>
+                        <div>
+                            <div class="fw-bold">ISO 9001 · Entregas verificadas</div>
+                            <small class="text-secondary">Estándares Corporativos ErgoCorp</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6" data-aos="zoom-in" data-aos-duration="1000">
+                    <div class="hero-visual">
+                        <div class="hero-glow"></div>
+                        <div class="hero-img-box">
+                            <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&amp;fit=crop&amp;w=1000&amp;q=80"
+                                 alt="Oficina Corporativa ErgoCorp" class="img-fluid w-100" style="height: 460px; object-fit: cover;">
+                            <div class="floating-stat shadow-lg">
+                                <div class="d-flex align-items-center gap-3">
+                                    <i class="bi bi-buildings text-warning fs-2"></i>
+                                    <div>
+                                        <div class="fw-bold">+500 Empresas Equipadas</div>
+                                        <small class="text-secondary">Proyectos corporativos entregados</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TRUST BAR -->
+    <section class="trust-bar py-4" data-aos="fade-up">
+        <div class="container">
+            <p class="text-center text-uppercase text-secondary small fw-bold mb-3" style="letter-spacing:1.5px;">
+                Empresas que confían en nuestro equipamiento
+            </p>
+            <div class="marquee-viewport" data-aos="fade-up">
+                <div class="marquee-track">
+                    <div class="marquee-group">
+                        <span class="trust-logo"><i class="bi bi-cpu"></i>TechCore</span>
+                        <span class="trust-logo"><i class="bi bi-bank"></i>GlobalBank</span>
+                        <span class="trust-logo"><i class="bi bi-building"></i>Nexus Towers</span>
+                        <span class="trust-logo"><i class="bi bi-diagram-3"></i>Vanguard HQ</span>
+                        <span class="trust-logo"><i class="bi bi-truck"></i>PrimeLogistics</span>
+                        <span class="trust-logo"><i class="bi bi-credit-card-2-front"></i>Bancolombia B2B</span>
+                        <span class="trust-logo"><i class="bi bi-hexagon"></i>Grupo Argos</span>
+                        <span class="trust-logo"><i class="bi bi-signpost-split"></i>Ruta N</span>
+                    </div>
+                    <div class="marquee-group" aria-hidden="true">
+                        <span class="trust-logo"><i class="bi bi-cpu"></i>TechCore</span>
+                        <span class="trust-logo"><i class="bi bi-bank"></i>GlobalBank</span>
+                        <span class="trust-logo"><i class="bi bi-building"></i>Nexus Towers</span>
+                        <span class="trust-logo"><i class="bi bi-diagram-3"></i>Vanguard HQ</span>
+                        <span class="trust-logo"><i class="bi bi-truck"></i>PrimeLogistics</span>
+                        <span class="trust-logo"><i class="bi bi-credit-card-2-front"></i>Bancolombia B2B</span>
+                        <span class="trust-logo"><i class="bi bi-hexagon"></i>Grupo Argos</span>
+                        <span class="trust-logo"><i class="bi bi-signpost-split"></i>Ruta N</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BENTO GRID DE INFRAESTRUCTURA -->
+    <section class="py-5 my-4" id="operacion">
+        <div class="container">
+            <div class="text-center mb-5" data-aos="fade-up">
+                <span class="text-uppercase fw-bold" style="color: var(--ergo-orange); font-size: 0.85rem; letter-spacing: 1px;">Estándar Corporativo</span>
+                <h2 class="fw-bold mt-2" style="font-size: 2.2rem;">Infraestructura que sostiene operaciones críticas</h2>
+                <p class="text-muted mb-0">Cada proyecto se ejecuta con protocolos certificados y supervisión dedicada de principio a fin.</p>
+            </div>
+
+            <div class="bento-grid">
+                <article class="bento-card bento-feature" data-aos="fade-up">
+                    <span class="badge-b2b mb-4">Operación a escala</span>
+                    <h3 class="fw-bold mb-3">Resultados que se miden</h3>
+                    <p class="text-secondary mb-4" style="color:#cbd5e1 !important;">
+                        Nuestro modelo combina planeación, inventario confiable y ejecución técnica para que tu oficina esté lista sin desviaciones.
+                    </p>
+                    <div class="row g-4">
+                        <div class="col-6">
+                            <div class="counter-value" data-count="12000" data-prefix="+" data-comma="true">+0</div>
+                            <small class="text-secondary">Estaciones instaladas</small>
+                        </div>
+                        <div class="col-6">
+                            <div class="counter-value" data-count="99.8" data-decimals="1" data-suffix="%">0%</div>
+                            <small class="text-secondary">Entregas exactas</small>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="bento-card bento-image" data-aos="zoom-in" data-aos-delay="120">
+                    <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&amp;fit=crop&amp;w=900&amp;q=80"
+                         alt="Estación ergonómica ejecutiva">
+                </article>
+
+                <article class="bento-card" data-aos="fade-up" data-aos-delay="80">
+                    <div class="icon-box"><i class="bi bi-patch-check"></i></div>
+                    <h5 class="fw-bold mb-2">Certificación ISO 9001</h5>
+                    <p class="text-muted small mb-0">Procesos auditados con criterios internacionales de calidad.</p>
+                </article>
+
+                <article class="bento-card" data-aos="fade-up" data-aos-delay="160">
+                    <div class="icon-box"><i class="bi bi-clock-history"></i></div>
+                    <h5 class="fw-bold mb-2">Respuesta en 48 horas</h5>
+                    <p class="text-muted small mb-0">Diagnóstico y propuesta técnica para nuevos proyectos.</p>
+                </article>
+
+                <article class="bento-card" data-aos="fade-up" data-aos-delay="240">
+                    <div class="icon-box"><i class="bi bi-geo-alt"></i></div>
+                    <h5 class="fw-bold mb-2">Cobertura nacional</h5>
+                    <p class="text-muted small mb-0">Logística y montaje en sedes corporativas de todo el país.</p>
+                </article>
+
+                <article class="bento-card bento-comparison" data-aos="fade-up">
+                    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+                        <div>
+                            <span class="text-uppercase fw-bold" style="color: var(--ergo-orange); font-size: 0.8rem;">Comparativa visual</span>
+                            <h4 class="fw-bold mb-1">Estaciones ergonómicas por perfil</h4>
+                            <p class="text-muted small mb-0">Configuraciones probadas para distintos entornos corporativos.</p>
+                        </div>
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="station-card h-100">
+                                <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Estación Ejecutiva">
+                                <div class="p-4">
+                                    <span class="badge bg-warning bg-opacity-25 text-dark mb-2">Ejecutiva</span>
+                                    <h6 class="fw-bold mb-1">Ejecutiva</h6>
+                                    <p class="text-muted small mb-0">Confort superior y presencia para cargos directivos.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="station-card h-100">
+                                <img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Estación Operativa 24/7">
+                                <div class="p-4">
+                                    <span class="badge bg-primary bg-opacity-25 text-primary mb-2">Operativa 24/7</span>
+                                    <h6 class="fw-bold mb-1">Operativa 24/7</h6>
+                                    <p class="text-muted small mb-0">Resistencia y ajuste para jornadas continuas.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="station-card h-100">
+                                <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Estación Directivos">
+                                <div class="p-4">
+                                    <span class="badge bg-success bg-opacity-25 text-success mb-2">Directivos</span>
+                                    <h6 class="fw-bold mb-1">Directivos</h6>
+                                    <p class="text-muted small mb-0">Diseño ejecutivo con máxima ergonomía.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-5 bg-white border-top" id="categorias">
+        <div class="container">
+            <div class="text-center mb-5" data-aos="fade-up">
+                <span class="text-uppercase fw-bold" style="color: var(--ergo-orange); font-size: 0.85rem; letter-spacing: 1px;">Líneas de producto</span>
+                <h2 class="fw-bold mt-2" style="font-size: 2.2rem;">Explora por Categoría</h2>
+                <p class="text-muted mb-0">Pasa el cursor o selecciona una línea para ver su configuración corporativa.</p>
+            </div>
+            <div class="category-accordion" data-aos="fade-up">
+                <input class="category-radio" type="radio" name="categoria" id="cat-sillas" checked>
+                <label class="category-panel" for="cat-sillas" tabindex="0">
+                    <img class="category-photo" src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="">
+                    <span class="category-index">01</span>
+                    <span class="category-title-vertical">Sillas Ergonómicas de Oficina</span>
+                    <span class="category-content">
+                        <span class="badge badge-b2b mb-3">LÍNEA B2B</span>
+                        <span class="category-content-title">Sillas Ergonómicas de Oficina</span>
+                        <span class="category-content-text">Soporte lumbar ajustable, respaldo mallado y base certificada para jornadas extendidas.</span>
+                        <a href="#catalogo" class="btn btn-sm btn-light fw-bold">Ver línea ↗</a>
+                    </span>
+                </label>
+
+                <input class="category-radio" type="radio" name="categoria" id="cat-escritorios">
+                <label class="category-panel" for="cat-escritorios" tabindex="0">
+                    <img class="category-photo" src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="">
+                    <span class="category-index">02</span>
+                    <span class="category-title-vertical">Escritorios Elevables Eléctricos</span>
+                    <span class="category-content">
+                        <span class="badge badge-b2b mb-3">LÍNEA B2B</span>
+                        <span class="category-content-title">Escritorios Elevables Eléctricos</span>
+                        <span class="category-content-text">Motores duales silenciosos y memorias de altura por usuario corporativo.</span>
+                        <a href="#catalogo" class="btn btn-sm btn-light fw-bold">Ver línea ↗</a>
+                    </span>
+                </label>
+
+                <input class="category-radio" type="radio" name="categoria" id="cat-brazos">
+                <label class="category-panel" for="cat-brazos" tabindex="0">
+                    <img class="category-photo" src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="">
+                    <span class="category-index">03</span>
+                    <span class="category-title-vertical">Brazos Articulados para Monitor</span>
+                    <span class="category-content">
+                        <span class="badge badge-b2b mb-3">LÍNEA B2B</span>
+                        <span class="category-content-title">Brazos Articulados para Monitor</span>
+                        <span class="category-content-text">Recorrido completo en tres ejes para alinear pantallas y liberar el escritorio.</span>
+                        <a href="#catalogo" class="btn btn-sm btn-light fw-bold">Ver línea ↗</a>
+                    </span>
+                </label>
+
+                <input class="category-radio" type="radio" name="categoria" id="cat-estaciones">
+                <label class="category-panel" for="cat-estaciones" tabindex="0">
+                    <img class="category-photo" src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="">
+                    <span class="category-index">04</span>
+                    <span class="category-title-vertical">Estaciones Modulares &amp; Tándems</span>
+                    <span class="category-content">
+                        <span class="badge badge-b2b mb-3">LÍNEA B2B</span>
+                        <span class="category-content-title">Estaciones Modulares &amp; Tándems</span>
+                        <span class="category-content-text">Configuraciones escalables para equipos, salas de guerra y operación 24/7.</span>
+                        <a href="#catalogo" class="btn btn-sm btn-light fw-bold">Ver línea ↗</a>
+                    </span>
+                </label>
+
+                <input class="category-radio" type="radio" name="categoria" id="cat-repuestos">
+                <label class="category-panel" for="cat-repuestos" tabindex="0">
+                    <img class="category-photo" src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="">
+                    <span class="category-index">05</span>
+                    <span class="category-title-vertical">Repuestos &amp; Componentes Certificados</span>
+                    <span class="category-content">
+                        <span class="badge badge-b2b mb-3">LÍNEA B2B</span>
+                        <span class="category-content-title">Repuestos &amp; Componentes Certificados</span>
+                        <span class="category-content-text">Inventario trazable para mantenimiento correctivo y preventivo sin improvisación.</span>
+                        <a href="#catalogo" class="btn btn-sm btn-light fw-bold">Ver línea ↗</a>
+                    </span>
+                </label>
+            </div>
+        </div>
+    </section>
+
+    <section class="warranty-section">
+        <div class="warranty-watermark" aria-hidden="true">ERGOCORP</div>
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-4 d-flex justify-content-center" data-aos="zoom-in">
+                    <div class="warranty-seal">
+                        <div class="warranty-seal-inner">
+                            <div class="warranty-seal-years">7 AÑOS</div>
+                            <div class="warranty-seal-label">GARANTÍA DIRECTA</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-8" data-aos="fade-left">
+                    <span class="badge-b2b mb-3">Compromiso corporativo</span>
+                    <h2 class="warranty-title mb-4">GARANTÍA DE HASTA 7 AÑOS EN CADA ESTACIÓN</h2>
+                    <div class="warranty-grid">
+                        <div class="warranty-item">
+                            <strong>84 Meses de garantía</strong>
+                            <span>Respaldo directo corporativo</span>
+                        </div>
+                        <div class="warranty-item">
+                            <strong>100% Trazabilidad por rol</strong>
+                            <span>Desde cotización hasta auditoría en sitio</span>
+                        </div>
+                        <div class="warranty-item">
+                            <strong>0% Margen de piezas faltantes</strong>
+                            <span>Reserva bloqueada en bodega</span>
+                        </div>
+                        <div class="warranty-item">
+                            <strong>+500 Proyectos B2B auditados</strong>
+                            <span>Calificación 5.0 en entregas</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CATÁLOGO DESTACADO CONECTADO A MYSQL -->
+    <section class="py-5 bg-white border-top border-bottom" id="catalogo">
+        <div class="container">
+            <div class="row g-5 align-items-start">
+                <div class="col-lg-4" data-aos="fade-right">
+                    <span class="text-uppercase fw-bold" style="color: var(--ergo-orange); font-size: 0.85rem; letter-spacing: 1px;">Stock verificado · MySQL</span>
+                    <h2 class="editorial-title mt-3 mb-4">LOS MÁS COTIZADOS EN STOCK.</h2>
+                    <div class="editorial-rule mb-4"></div>
+                    <p class="text-muted mb-4">Referencias con mayor rotación corporativa, disponibilidad confirmada y precio inside para proyectos B2B.</p>
+                    <a th:href="@{/catalogo}" class="btn btn-ergo px-4 py-2">
+                        <i class="bi bi-grid-3x3-gap me-2"></i>Ver Inventario Completo
+                    </a>
+                </div>
+                <div class="col-lg-8">
+                    <div class="row g-4">
+                        <div class="col-md-6" th:each="pieza : ${piezas}" data-aos="fade-up">
+                            <div class="product-card editorial-card h-100">
+                                <div class="editorial-card-top">
+                                    <span class="badge bg-light text-dark font-monospace" th:text="${pieza.codigo}">ERG-001</span>
+                                    <span class="badge border border-light text-white font-monospace"
+                                          th:text="${pieza.stock} + ' UND.'">15 UND.</span>
+                                </div>
+                                <div class="product-visual">
+                                    <i class="bi bi-box-seam"></i>
+                                    <span class="badge category-badge">
+                                        <i class="bi bi-tag me-1"></i><span th:text="${pieza.categoria}">Categoría</span>
+                                    </span>
+                                </div>
+                                <div class="p-4 d-flex flex-column flex-grow-1">
+                                    <h5 class="fw-bold mb-2" th:text="${pieza.nombre}">Silla Ergonómica</h5>
+                                    <div class="stock-track mb-4">
+                                        <div class="stock-fill"
+                                             th:classappend="${pieza.stock < 10} ? 'bg-warning' : 'bg-success'"
+                                             th:style="|width: ${pieza.stock >= 20 ? 100 : pieza.stock * 5}%|"></div>
+                                    </div>
+                                    <div class="pt-3 border-top d-flex justify-content-between align-items-center mt-auto">
+                                        <div>
+                                            <small class="text-muted d-block" style="font-size: 0.72rem;">PRECIO CORPORATIVO</small>
+                                            <span class="fs-6 fw-bold text-dark"
+                                                  th:text="'$' + ${#numbers.formatDecimal(pieza.precio, 0, 'POINT', 0, 'NONE')} + ' COP'">$1.250.000 COP</span>
+                                        </div>
+                                        <button type="button" class="editorial-arrow" data-bs-toggle="modal"
+                                                data-bs-target="#modalCotizacion"
+                                                th:attr="data-pieza=${pieza.nombre}, data-precio=${pieza.precio}, data-stock=${pieza.stock}"
+                                                th:title="|Cotizar ${pieza.nombre}|" aria-label="Cotizar pieza">→</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="reviews-section py-5 border-top">
+        <div class="reviews-watermark" aria-hidden="true">CLIENTES B2B</div>
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-5" data-aos="fade-right">
+                    <span class="text-uppercase fw-bold" style="color: var(--ergo-orange); font-size: 0.85rem; letter-spacing: 1px;">Reseñas corporativas verificadas</span>
+                    <h2 class="fw-bold mt-3 mb-4" style="font-size: 2.2rem; line-height: 1.1;">MÁS DE 500 EMPRESAS YA TRABAJAN MEJOR CON EQUIPAMIENTO ERGOCORP</h2>
+                    <div class="review-badge">
+                        <strong>5.0</strong>
+                        <span class="stars">★★★★★</span>
+                        <span class="small">(+500 entregas verificadas)</span>
+                    </div>
+                </div>
+                <div class="col-lg-7" data-aos="fade-left">
+                    <div class="review-card">
+                        <span class="review-quote" aria-hidden="true">“</span>
+                        <p class="review-text">En nuestra sede de Bucaramanga y en la operación de Bogotá, el equipo llegó con ensamblaje en sitio y ajuste lumbar por usuario. El soporte lumbar se sintió desde el primer día y la trazabilidad de cada estación nos dio tranquilidad total en la auditoría.</p>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3 border-top gap-3">
+                            <div>
+                                <div class="fw-bold">María Paula Rodríguez</div>
+                                <div class="small text-muted">Directora de Operaciones · Grupo logístico B2B</div>
+                            </div>
+                            <div class="review-avatars" aria-label="Equipos corporativos verificados">
+                                <span class="review-avatar">MP</span>
+                                <span class="review-avatar">LP</span>
+                                <span class="review-avatar">JD</span>
+                                <span class="review-avatar">WC</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="modal fade modal-cotizacion" id="modalCotizacion" tabindex="-1"
+         aria-labelledby="modalCotizacionLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <form th:action="@{/solicitar-cotizacion}" method="post">
+                    <input type="hidden" id="piezaNombre" name="piezaNombre">
+                    <input type="hidden" id="precioUnitario">
+                    <div class="modal-header">
+                        <div>
+                            <span class="text-warning text-uppercase small fw-bold" style="letter-spacing:1px;">Pedido B2B</span>
+                            <h5 class="modal-title mt-1" id="modalCotizacionLabel">Solicitar Cotización / Pedido Corporativo B2B</h5>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="pieza-resumen mb-4">
+                            <div class="row g-2 align-items-center">
+                                <div class="col-md-6">
+                                    <small class="text-muted d-block">Pieza seleccionada</small>
+                                    <strong id="piezaSeleccionada">—</strong>
+                                </div>
+                                <div class="col-md-3">
+                                    <small class="text-muted d-block">Precio unitario</small>
+                                    <strong id="precioUnitarioTexto">$0 COP</strong>
+                                </div>
+                                <div class="col-md-3">
+                                    <small class="text-muted d-block">Stock disponible</small>
+                                    <strong class="text-success" id="stockDisponible">0 und.</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="empresaCliente" class="form-label small fw-bold">Nombre de la Empresa</label>
+                                <input type="text" class="form-control form-control-ergo-modal" id="empresaCliente"
+                                       name="empresaCliente" placeholder="TechCore S.A.S." maxlength="150" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="nit" class="form-label small fw-bold">NIT</label>
+                                <input type="text" class="form-control form-control-ergo-modal" id="nit"
+                                       name="nit" placeholder="900123456-1" maxlength="40" required>
+                            </div>
+                            <div class="col-md-7">
+                                <label for="contactoEmail" class="form-label small fw-bold">Correo corporativo</label>
+                                <input type="email" class="form-control form-control-ergo-modal" id="contactoEmail"
+                                       name="contactoEmail" placeholder="compras@empresa.com" maxlength="150" required>
+                            </div>
+                            <div class="col-md-5">
+                                <label for="cantidad" class="form-label small fw-bold">Cantidad de unidades</label>
+                                <input type="number" class="form-control form-control-ergo-modal" id="cantidad"
+                                       name="cantidad" min="1" value="1" required>
+                            </div>
+                        </div>
+                        <div class="subtotal-box d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4">
+                            <div>
+                                <small class="text-uppercase" style="letter-spacing:1px;">Subtotal estimado</small>
+                                <div class="small" id="cantidadResumen">1 und.</div>
+                            </div>
+                            <strong id="subtotalEstimado">$0 COP</strong>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 px-4 pb-4">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-ergo">
+                            <i class="bi bi-send me-2"></i>Enviar solicitud
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${confirmacion}" id="toastExito" class="toast toast-ergo" role="status"
+         aria-live="polite" aria-atomic="true">
+        <div class="toast-body d-flex align-items-start gap-2 p-3">
+            <i class="bi bi-check-circle-fill fs-5"></i>
+            <span th:text="${confirmacion}">Solicitud registrada</span>
+        </div>
+    </div>
+    <div th:if="${errorSolicitud}" id="toastError" class="toast toast-ergo-error" role="alert"
+         aria-live="assertive" aria-atomic="true">
+        <div class="toast-body d-flex align-items-start gap-2 p-3">
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+            <span th:text="${errorSolicitud}">No fue posible registrar la solicitud</span>
+        </div>
+    </div>
+
+    <!-- FOOTER CORPORATIVO -->
+    <footer class="footer-ergo">
+        <div class="container">
+            <div class="row align-items-center justify-content-between g-4">
+                <div class="col-md-5">
+                    <div class="logo-wrapper">
+                        <img th:src="@{/images/ergologo.png}" alt="ErgoCorp">
+                    </div>
+                    <p class="small mt-2 mb-0">Soluciones integrales de equipamiento ergonómico y mobiliario corporativo B2B con trazabilidad certificada.</p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <a th:href="@{/login}" class="btn btn-ergo btn-sm px-4">Acceso Corporativo</a>
+                    <p class="small mt-3 mb-0">© 2026 ErgoCorp S.A.S. Todos los derechos reservados.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ once: true, offset: 60 });
+
+        const formatoCOP = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
+
+        function actualizarSubtotalCotizacion() {
+            const precio = Number(document.getElementById('precioUnitario').value || 0);
+            const cantidadInput = document.getElementById('cantidad');
+            const cantidad = Math.max(1, parseInt(cantidadInput.value, 10) || 1);
+            document.getElementById('subtotalEstimado').textContent = formatoCOP.format(precio * cantidad) + ' COP';
+            document.getElementById('cantidadResumen').textContent = cantidad + ' und.';
+        }
+
+        const modalCotizacion = document.getElementById('modalCotizacion');
+        if (modalCotizacion) {
+            modalCotizacion.addEventListener('show.bs.modal', function (event) {
+                const boton = event.relatedTarget;
+                if (!boton) return;
+                const nombre = boton.getAttribute('data-pieza') || '';
+                const precio = Number(boton.getAttribute('data-precio') || 0);
+                const stock = Number(boton.getAttribute('data-stock') || 0);
+                document.getElementById('piezaNombre').value = nombre;
+                document.getElementById('precioUnitario').value = precio;
+                document.getElementById('piezaSeleccionada').textContent = nombre;
+                document.getElementById('precioUnitarioTexto').textContent = formatoCOP.format(precio) + ' COP';
+                document.getElementById('stockDisponible').textContent = stock + ' und.';
+                const cantidadInput = document.getElementById('cantidad');
+                cantidadInput.max = stock > 0 ? stock : 1;
+                cantidadInput.value = 1;
+                actualizarSubtotalCotizacion();
+            });
+        }
+
+        const cantidadCotizacion = document.getElementById('cantidad');
+        if (cantidadCotizacion) {
+            cantidadCotizacion.addEventListener('input', actualizarSubtotalCotizacion);
+        }
+
+        const toastExito = document.getElementById('toastExito');
+        if (toastExito) {
+            bootstrap.Toast.getOrCreateInstance(toastExito, { delay: 7000 }).show();
+        }
+        const toastError = document.getElementById('toastError');
+        if (toastError) {
+            bootstrap.Toast.getOrCreateInstance(toastError, { delay: 7000 }).show();
+        }
+
+        document.querySelectorAll('.category-panel').forEach(function (panel) {
+            panel.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    const input = document.getElementById(panel.getAttribute('for'));
+                    if (input) input.checked = true;
+                }
+            });
+        });
+
+        document.querySelectorAll('.category-content a').forEach(function (link) {
+            link.addEventListener('click', function (event) {
+                event.stopPropagation();
+                const panel = this.closest('.category-panel');
+                const input = panel ? document.getElementById(panel.getAttribute('for')) : null;
+                if (input) input.checked = true;
+            });
+        });
+
+        document.querySelectorAll('[data-count]').forEach(function (element) {
+            const target = parseFloat(element.dataset.count);
+            const prefix = element.dataset.prefix || '';
+            const suffix = element.dataset.suffix || '';
+            const decimals = parseInt(element.dataset.decimals || '0', 10);
+            const useComma = element.dataset.comma === 'true';
+            const duration = 1600;
+            let startTime = null;
+
+            function animate(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const progress = Math.min((timestamp - startTime) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const raw = target * eased;
+                let value = decimals > 0 ? raw.toFixed(decimals) : Math.round(raw).toString();
+                if (useComma) {
+                    value = Number(value).toLocaleString('en-US', {
+                        minimumFractionDigits: decimals,
+                        maximumFractionDigits: decimals
+                    });
+                }
+                element.textContent = prefix + value + suffix;
+                if (progress < 1) requestAnimationFrame(animate);
+            }
+
+            const observer = new IntersectionObserver(function (entries) {
+                if (entries[0].isIntersecting) {
+                    observer.unobserve(element);
+                    requestAnimationFrame(animate);
+                }
+            }, { threshold: 0.4 });
+            observer.observe(element);
+        });
+    </script>
+</body>
+</html>
