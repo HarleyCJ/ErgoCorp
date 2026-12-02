@@ -16,7 +16,7 @@ Aplicación web corporativa para la gestión integral de amoblamiento de oficina
 
 ## 📖 Descripción del proyecto
 
-**ErgoCorp** es un prototipo web desarrollado bajo marco **Scrum** y **Desarrollo Dirigido por Especificaciones (SDD)** para la asignatura *Programación en Java* en las **Unidades Tecnológicas de Santander (UTS)**.
+**ErgoCorp** es un prototipo web desarrollado bajo marco **Scrum** y **Desarrollo Dirigido por Especificaciones (SDD)** para la asignatura *Programación en Java* en la **Universitaria Tecnológica de Santander (UTS)**.
 
 Su objetivo (*Product Goal*) es garantizar que ninguna estación de trabajo corporativa se despache incompleta ni se instale sin validación: toda cotización, reserva de inventario, ensamblaje físico y auditoría de calidad queda trazada paso a paso por roles física y logísticamente separados (*Separation of Duties*).
 
@@ -202,4 +202,4 @@ Resultado esperado: **`BUILD SUCCESS`** (validación de contexto Spring Boot y p
 - **Juan David Villamizar Lagos** — *Scrum Master, Especificación, Pruebas y Calidad*
 
 **Docente / Product Owner:** Julián Barney Jaimes Rincón  
-**Institución:** Unidades Tecnológicas de Santander (UTS) — Bucaramanga, Colombia (2026)
+**Institución:** Universitaria Tecnológica de Santander (UTS) — Bucaramanga, Colombia (2026)
