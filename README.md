@@ -6,13 +6,9 @@
 
 Aplicación web corporativa para la gestión integral de amoblamiento de oficinas B2B: catálogo y stock en tiempo real, cotizaciones corporativas, reserva atómica de inventario, ensamblaje con checklist técnico, auditoría de calidad con control de cambios (`CR-001`), bitácora filtrable y reportes operativos.
 
-![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-brightgreen?logo=springboot)
-![Spring Security](https://img.shields.io/badge/Spring%20Security-BCrypt-green?logo=springsecurity)
-![MySQL](https://img.shields.io/badge/MySQL-8.0-blue?logo=mysql)
-![Thymeleaf](https://img.shields.io/badge/Thymeleaf-MVC-green?logo=thymeleaf)
-![Bootstrap](https://img.shields.io/badge/Bootstrap-5-purple?logo=bootstrap)
-![Maven](https://img.shields.io/badge/Maven-Build-red?logo=apachemaven)
+| `Lenguaje` | `Framework` | `Seguridad` | `Base de datos` | `Vistas y UI` | `Build` |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **Java 21** | **Spring Boot 3.5** | **Spring Security · BCrypt** | **MySQL 8.0 · JPA** | **Thymeleaf · Bootstrap 5** | **Maven** |
 
 </div>
 
@@ -20,7 +16,7 @@ Aplicación web corporativa para la gestión integral de amoblamiento de oficina
 
 ## 📖 Descripción del proyecto
 
-**ErgoCorp** es un prototipo web desarrollado bajo marco **Scrum** y **Desarrollo Dirigido por Especificaciones (SDD)** para la asignatura *Programación en Java* en la **Universitaria Tecnológica de Santander (UTS)**.
+**ErgoCorp** es un prototipo web desarrollado bajo marco **Scrum** y **Desarrollo Dirigido por Especificaciones (SDD)** para la asignatura *Programación en Java* en las **Unidades Tecnológicas de Santander (UTS)**.
 
 Su objetivo (*Product Goal*) es garantizar que ninguna estación de trabajo corporativa se despache incompleta ni se instale sin validación: toda cotización, reserva de inventario, ensamblaje físico y auditoría de calidad queda trazada paso a paso por roles física y logísticamente separados (*Separation of Duties*).
 
@@ -81,6 +77,44 @@ Configurando
 
 ---
 
+## 📸 Capturas de pantalla
+
+A continuación se muestran las principales vistas operativas de la plataforma:
+
+### Página principal (`/`)
+<img width="1023" height="528" alt="image" src="https://github.com/user-attachments/assets/817e37ea-3ad0-40b5-b8da-7681e609d30c" />
+
+
+### Portal de operaciones — Inicio de sesión (`/login`)
+<img width="1023" height="529" alt="image" src="https://github.com/user-attachments/assets/bcf9f873-5765-4d4a-8968-86de8abb9792" />
+
+
+### Catálogo de piezas y stock en tiempo real (`/catalogo`)
+<img width="1919" height="958" alt="image" src="https://github.com/user-attachments/assets/bedff503-0759-431e-b892-eef223cd2a80" />
+
+
+### Módulo de Ventas y cotizaciones corporativas (`/modulos/ventas`)
+<img width="1024" height="530" alt="image" src="https://github.com/user-attachments/assets/578edd0b-6f2f-4151-b10f-f0834e13a19f" />
+
+
+### Módulo de Almacén y reserva de inventario (`/modulos/almacen`)
+<img width="1919" height="952" alt="image" src="https://github.com/user-attachments/assets/833353a6-b84e-438f-91f4-5bb288b08fe7" />
+
+
+### Módulo de Ensamblaje en sitio (`/modulos/ensamble`)
+<img width="1919" height="950" alt="image" src="https://github.com/user-attachments/assets/0d666cdc-0044-4a6e-9f2e-f2c31e0fd241" />
+
+
+### Módulo de Auditoría de calidad y Bitácora (`/modulos/auditor`)
+<img width="1919" height="950" alt="image" src="https://github.com/user-attachments/assets/83a23652-2653-4b84-a64b-75fa1a6a9dd8" />
+
+
+### Reportes operativos — Administrador (`/admin/reportes`)
+<img width="1023" height="507" alt="image" src="https://github.com/user-attachments/assets/88f1cbb8-30f8-4c26-b64c-2043b113c24b" />
+
+
+---
+
 ## 🏗️ Arquitectura y tecnologías
 
 | Tecnología | Uso dentro del proyecto |
@@ -119,7 +153,7 @@ El esquema relacional consta de **8 tablas** (script completo en `docs/ergocorp_
 
 ### 1. Clonar el repositorio
 ```bash
-git clone https://github.com/HarleyCJ/ErgoCorp.git
+git clone [https://github.com/HarleyCJ/ErgoCorp.git](https://github.com/HarleyCJ/ErgoCorp.git)
 cd ErgoCorp
 ```
 
@@ -155,7 +189,7 @@ Resultado esperado: **`BUILD SUCCESS`** (validación de contexto Spring Boot y p
 
 ## 📂 Documentación y entregables incluidos (`docs/`)
 
-- `ErgoCorp_Documentacion_SDD_v1.1-v2.docx` — Constitución, Especificación v1.1 (EARS, Given/When/Then y CR-001), Plan Técnico con ADRs y cierre de sprints.
+- `ErgoCorp_Documentacion_SDD_v1.1.docx` — Constitución, Especificación v1.1 (EARS, Given/When/Then y CR-001), Plan Técnico con ADRs y cierre de sprints.
 - `ErgoCorp_Matriz_Trazabilidad.xlsx` — Matriz de trazabilidad completa (`HU-01` a `HU-20`), KPIs dinámicos y registro de QA/CR-001.
 - `ErgoCorp_Proyecto.xlsx` — Seguimiento Scrum/Kanban con las 40 tarjetas en *Hecho*, carga horaria (101 h) e impedimentos resueltos.
 - `ergocorp_db.sql` — Respaldo SQL completo de las 8 tablas y datos de prueba.
@@ -168,4 +202,4 @@ Resultado esperado: **`BUILD SUCCESS`** (validación de contexto Spring Boot y p
 - **Juan David Villamizar Lagos** — *Scrum Master, Especificación, Pruebas y Calidad*
 
 **Docente / Product Owner:** Julián Barney Jaimes Rincón  
-**Institución:** Universitaria Tecnológica de Santander (UTS) — Bucaramanga, Colombia (2026)
+**Institución:** Unidades Tecnológicas de Santander (UTS) — Bucaramanga, Colombia (2026)
